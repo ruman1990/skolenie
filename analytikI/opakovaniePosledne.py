@@ -28,6 +28,34 @@ from dataclasses import dataclass
 import csv
 from openpyxl import Workbook,load_workbook
 import psycopg2
+from dotenv import load_dotenv
+
+import argparse
+import os
+
+load_dotenv()
+
+password = os.getenv("DB_PASSWORD")
+
+parser = argparse.ArgumentParser(description="Letova prevadzka skript")
+parser.add_argument("--input_file", help="zdrojovy subor csv")
+parser.add_argument("--format",choices=["csv","json","xml"],required=True)
+
+
+args = parser.parse_args()
+
+from rich import print
+
+print("[bold green]Ahoj![/bold green] Toto je [blue]farebný[/blue] výstup.")
+
+print(f"{args.input_file}")
+
+from time import sleep
+from rich.progress import track
+
+for krok in track(range(10), description="Spracovávam..."):
+    sleep(0.3)
+
  
 Let = namedtuple("Let", ["cislo", "odlet", "ciel", "pocet_pasazierov"])
  
@@ -50,7 +78,7 @@ class Let:
  
 lety = []
  
-with open("lety.csv", "r", encoding="utf-8") as f:
+with open("lety.csv" if not args.input_file else args.input_file, "r", encoding="utf-8") as f:
     reader = csv.DictReader(f)
  
     for x in reader:
@@ -92,7 +120,7 @@ conn = psycopg2.connect(
     host="localhost",
     database="postgres",
     user="postgres",
-    password="adminadmin"
+    password=password
 )
  
 cur = conn.cursor()
